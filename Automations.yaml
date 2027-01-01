@@ -1,0 +1,63 @@
+# Automation: Tarief schakelen
+# De automation reageert op:
+# - Iedere dag om 07:00 uur.
+# - Iedere dag om 23:00 uur.
+# - Het starten van Home Assistant.
+# Bij het starten wordt direct gecontroleerd welk tarief op dat moment actief hoort te zijn.
+- id: tarief_normaal_dal_schakelen
+  alias: Tarief - Normaal en dal automatisch schakelen
+  description: >
+    Schakelt automatisch tussen normaal- en daltarief.
+    Houdt rekening met weekenden en officiële feestdagen.
+  initial_state: true
+  triggers:
+    - trigger: time
+      at: "07:00:00"
+    - trigger: time
+      at: "23:00:00"
+    - trigger: homeassistant
+      event: start
+  actions:
+    - variables:
+        dag: "{{ now().isoweekday() }}"
+        tijd: "{{ now().strftime('%H:%M') }}"
+        feestdag: >
+          {{ is_state('binary_sensor.tarief_feestdag_vandaag', 'on') }}
+        gisteren_feestdag: >
+          {{ is_state('binary_sensor.tarief_gisteren_feestdag', 'on') }}
+        daltarief: >
+          {{
+            dag in [6, 7]
+            or (dag == 5 and tijd >= '23:00')
+            or (dag == 1 and tijd < '07:00')
+            or (
+              dag in [1, 2, 3, 4, 5]
+              and (tijd < '07:00' or tijd >= '23:00')
+            )
+            or feestdag
+            or (gisteren_feestdag and tijd < '07:00')
+          }}
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ daltarief }}"
+          sequence:
+            - action: select.select_option
+              target:
+                entity_id: select.quooker_stroom
+              data:
+                option: dal
+      default:
+        - action: select.select_option
+          target:
+            entity_id: select.quooker_stroom
+          data:
+            option: normaal
+  mode: single
+  trace:
+    stored_traces: 10
+
+
+
+
+

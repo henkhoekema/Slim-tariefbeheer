@@ -1,0 +1,76 @@
+
+type: vertical-stack
+cards:
+  - type: conditional
+    conditions:
+      - entity: select.quooker_stroom
+        state: normaal
+    card:
+      type: markdown
+      content: |
+        ## ☀️ Normaaltarief actief
+        Momenteel geldt het normaaltarief.
+  - type: conditional
+    conditions:
+      - entity: select.quooker_stroom
+        state: dal
+    card:
+      type: markdown
+      content: |
+        ## 🌙 Daltarief actief
+        Momenteel geldt het voordelige daltarief.
+  - type: conditional
+    conditions:
+      - entity: select.quooker_stroom
+        state: unavailable
+    card:
+      type: markdown
+      content: |
+        ## ⚠️ Tariefselectie niet beschikbaar
+        De Quooker-tariefselectie is momenteel niet bereikbaar.
+  - type: conditional
+    conditions:
+      - entity: select.quooker_stroom
+        state: unknown
+    card:
+      type: markdown
+      content: |
+        ## ⚠️ Tariefselectie onbekend
+        De actuele tariefstatus kan niet worden bepaald.
+  - type: entities
+    title: 💶 Tarieven instellen
+    show_header_toggle: false
+    entities:
+      - entity: input_number.normaaltarief_per_kwh
+        name: Normaaltarief per kWh
+      - entity: input_number.daltarief_per_kwh
+        name: Daltarief per kWh
+  - type: entities
+    title: 📅 Feestdagenkalender
+    show_header_toggle: false
+    entities:
+      - entity: sensor.tarief_feestdagenkalender
+        name: Kalenderjaar
+      - entity: binary_sensor.tarief_feestdag_vandaag
+        name: Vandaag een feestdag
+      - entity: binary_sensor.tarief_gisteren_feestdag
+        name: Gisteren een feestdag
+  - type: entities
+    title: ⚡ Quooker energieverbruik
+    show_header_toggle: false
+    entities:
+      - entity: sensor.quooker_stroom_normaal
+        name: Verbruik normaal
+      - entity: sensor.quooker_stroom_dal
+        name: Verbruik dal
+  - type: entity
+    entity: sensor.kosten_quooker_dynamisch
+    name: Totale Quooker-kosten
+    icon: mdi:currency-eur
+  - type: history-graph
+    title: Tariefgeschiedenis
+    hours_to_show: 48
+    refresh_interval: 60
+    entities:
+      - entity: select.quooker_stroom
+        name: Actief tarief
